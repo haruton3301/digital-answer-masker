@@ -24,6 +24,7 @@ export function useCamera(
   maskTarget: MaskTarget | null,
   tolerance: HsvTolerance,
   isSelectingColor: boolean,
+  cameraFacingMode: 'user' | 'environment',
   options: ProcOptions = {},
 ): UseCameraResult {
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -35,6 +36,7 @@ export function useCamera(
   const maskTargetRef = useRef<MaskTarget | null>(maskTarget)
   const toleranceRef = useRef<HsvTolerance>(tolerance)
   const isSelectingColorRef = useRef(isSelectingColor)
+  const cameraFacingModeRef = useRef(cameraFacingMode)
   const renderFrameRef = useRef<(() => void) | null>(null)
   const freezeFrameRef = useRef(false)
   const procConfigRef = useRef({ procWidth: options.procWidth ?? 480, procHeight: 270, minArea: options.minArea ?? 20, dilation: options.dilation ?? DILATION_RADIUS })
@@ -58,6 +60,10 @@ export function useCamera(
   }, [tolerance])
 
   useEffect(() => {
+    cameraFacingModeRef.current = cameraFacingMode
+  }, [cameraFacingMode])
+
+  useEffect(() => {
     isSelectingColorRef.current = isSelectingColor
     freezeFrameRef.current = false
 
@@ -65,6 +71,15 @@ export function useCamera(
       animationFrameRef.current = window.requestAnimationFrame(renderFrameRef.current)
     }
   }, [isSelectingColor, isStreaming])
+
+  useEffect(() => {
+    if (!isStreaming) {
+      return
+    }
+
+    stopCamera()
+    void startCamera()
+  }, [cameraFacingMode])
 
   const stopCamera = useCallback(() => {
     if (animationFrameRef.current) {
@@ -94,7 +109,7 @@ export function useCamera(
 
       const stream = await navigator.mediaDevices.getUserMedia({
         video: {
-          facingMode: 'user',
+          facingMode: cameraFacingModeRef.current,
           width: { ideal: 1280 },
           height: { ideal: 720 },
         },

@@ -9,12 +9,14 @@ interface CameraViewProps {
   sensitivity: number
   minArea: number
   dilation: number
+  cameraFacingMode: 'user' | 'environment'
   onStart: () => void
   onStop: () => void
   onToggleColorPicker: () => void
   onSensitivityChange: (value: number) => void
   onMinAreaChange: (value: number) => void
   onDilationChange: (value: number) => void
+  onCameraFacingModeChange: (value: 'user' | 'environment') => void
 }
 
 export function CameraView({
@@ -26,12 +28,14 @@ export function CameraView({
   sensitivity,
   minArea,
   dilation,
+  cameraFacingMode,
   onStart,
   onStop,
   onToggleColorPicker,
   onSensitivityChange,
   onMinAreaChange,
   onDilationChange,
+  onCameraFacingModeChange,
 }: CameraViewProps) {
   const updateSensitivity = (event: ChangeEvent<HTMLInputElement>) => {
     onSensitivityChange(Number(event.target.value))
@@ -50,6 +54,13 @@ export function CameraView({
 
       <div className="toolbar-row toolbar-meta">
         <span className="status-pill">{selectedLabel}</span>
+        <label className="camera-select">
+          <span>カメラ</span>
+          <select value={cameraFacingMode} onChange={(e) => onCameraFacingModeChange(e.target.value as 'user' | 'environment')}>
+            <option value="user">前カメラ</option>
+            <option value="environment">背面カメラ</option>
+          </select>
+        </label>
       </div>
 
       <div className="tolerance-controls">

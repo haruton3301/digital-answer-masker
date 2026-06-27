@@ -13,6 +13,7 @@ function App() {
   const [sensitivity, setSensitivity] = useState(DEFAULT_SENSITIVITY)
   const [minArea, setMinArea] = useState(20)
   const [dilation, setDilation] = useState(3)
+  const [cameraFacingMode, setCameraFacingMode] = useState<'user' | 'environment'>('user')
 
   const maskTolerance = useMemo(
     () => sensitivityToTolerance(sensitivity),
@@ -23,6 +24,7 @@ function App() {
     maskTarget,
     maskTolerance,
     isSelectingColor,
+    cameraFacingMode,
     { minArea, dilation },
   )
 
@@ -44,6 +46,7 @@ function App() {
 
   const handleMinAreaChange = (value: number) => setMinArea(value)
   const handleDilationChange = (value: number) => setDilation(value)
+  const handleCameraFacingModeChange = (value: 'user' | 'environment') => setCameraFacingMode(value)
 
   const handleCanvasTap = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     if (!isSelectingColor) {
@@ -89,12 +92,14 @@ function App() {
         sensitivity={sensitivity}
         minArea={minArea}
         dilation={dilation}
+        cameraFacingMode={cameraFacingMode}
         onStart={startCamera}
         onStop={stopCamera}
         onToggleColorPicker={handleToggleColorPicker}
         onSensitivityChange={handleSensitivityChange}
         onMinAreaChange={handleMinAreaChange}
         onDilationChange={handleDilationChange}
+        onCameraFacingModeChange={handleCameraFacingModeChange}
       />
 
       <ProcessedView
